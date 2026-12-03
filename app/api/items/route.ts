@@ -5,10 +5,11 @@ import { canEditTracker } from '../../../lib/permissions';
 import { getSeed } from '../../../lib/seed';
 import { getEditor } from '../../../lib/auth';
 import { normalizeStatus, statuses } from '../../../lib/tracker';
+import { gapTypes } from '../../../lib/gap-types';
 
 export const dynamic = 'force-dynamic';
 const kinds = ['problems', 'flows', 'untested', 'deliverables'];
-const fields = ['title','area','severity','problem','why','fix','expected','current','how','advantages','what','reason','needed','owner','notes','clientNotes','status'];
+const fields = ['title','area','severity','problem','why','fix','expected','current','how','advantages','what','reason','needed','owner','notes','clientNotes','sourceType','status'];
 type Stored = {id:string; kind:string; payload:string; version:number; updated_at:string; updated_by:string};
 function fromRow(row:Stored){return {...JSON.parse(row.payload),id:row.id,kind:row.kind,version:row.version,updatedAt:row.updated_at,updatedBy:row.updated_by}}
 
@@ -69,6 +70,7 @@ async function write(request:Request, creating:boolean){
   if(typeof body[key]!=='string'||body[key].length>10000) return Response.json({error:'Text fields must be under 10,000 characters.'},{status:400});
   payload[key]=body[key].trim();
  }
+ if(payload.sourceType&&!gapTypes.includes(payload.sourceType)) return Response.json({error:'Choose a valid gap type.'},{status:400});
  if(typeof body.id==='string'&&await env.DB.prepare('SELECT id FROM deleted_items WHERE id=?').bind(body.id).first())return Response.json({error:'This item has been deleted.'},{status:410});
  const original=getSeed().find(item=>item.id===body.id);
  const custom=!creating&&!original&&typeof body.id==='string'?await env.DB.prepare('SELECT * FROM custom_items WHERE id=?').bind(body.id).first<Stored>():null;

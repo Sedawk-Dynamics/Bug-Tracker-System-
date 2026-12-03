@@ -114,3 +114,16 @@ button:not(:disabled):active,.primary:not(:disabled):active,.secondary:not(:disa
 
 /* Confirmation messages appear at the top, above any open window. */
 .toast{inset:auto;top:calc(18px + env(safe-area-inset-top));bottom:auto;left:50%;margin:0;border:0;overflow:visible}
+
+/* Gap type chips: Error/Bug, Missing, Partially developed, Coming soon, Developed (Have), Unknown. */
+.gap-chip{border-radius:5px;padding:1px 7px;font-weight:600}
+.issue-meta span.gap-chip:before{content:none}
+.issue-meta span.gap-chip{margin-left:4px}
+.dialog-header b.gap-chip{margin-left:6px;font-weight:600}
+.gap-chip.bug{background:#f9dcdc;color:#a32020}
+.gap-chip.missing{background:#fbe2c8;color:#a64200}
+.gap-chip.partial{background:#fff0bf;color:#7a5a00}
+.gap-chip.soon{background:#e6e6e6;color:#4f4f4f}
+.gap-chip.have{background:#d8eed9;color:#256b29}
+.gap-chip.unknown{background:#dfe9f3;color:#3b4f5a}
+@media(min-width:851px){.filters>select[aria-label="Filter by gap type"]{width:185px}}

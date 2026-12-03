@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { LoaderCircle, Plus, X } from 'lucide-react';
 import { fields } from '../lib/item-fields';
 import { statuses, statusLabel, type Item } from '../lib/tracker';
+import { gapTypes } from '../lib/gap-types';
 
 export default function AddItemDialog({deliverable,onClose,onCreated}:{deliverable:boolean;onClose:()=>void;onCreated:(item:Item)=>void}){
  const dialog=useRef<HTMLDialogElement>(null);
@@ -37,6 +38,7 @@ export default function AddItemDialog({deliverable,onClose,onCreated}:{deliverab
       <label>Status<select value={draft.status} onChange={e=>change('status',e.target.value)}>{statuses.map(status=><option key={status} value={status}>{statusLabel[status]}</option>)}</select></label>
       <label>Priority<select value={draft.severity} onChange={e=>change('severity',e.target.value)}>{['Critical','High','Medium','Low'].map(priority=><option key={priority}>{priority}</option>)}</select></label>
       <label>Owner<input maxLength={10000} value={draft.owner} placeholder="Optional" onChange={e=>change('owner',e.target.value)}/></label>
+      <label>Gap type<select value={draft.sourceType||''} onChange={e=>change('sourceType',e.target.value)}><option value="">Not set</option>{gapTypes.map(t=><option key={t} value={t}>{t}</option>)}</select></label>
      </div>
      {fields[draft.kind].map(([key,label])=><label key={key}>{label}<textarea rows={3} maxLength={10000} value={draft[key]||''} onChange={e=>change(key,e.target.value)}/></label>)}
      <label>Remarks<textarea rows={3} maxLength={10000} value={draft.notes} onChange={e=>change('notes',e.target.value)}/></label>

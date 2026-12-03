@@ -28,17 +28,17 @@ try{
  assert.equal((await request('POST',sample,{authenticated:false})).status,401);
  assert.equal((await request('PUT',sample,{authenticated:false})).status,401);
  assert.equal((await request('POST',sample,{origin:'https://example.invalid'})).status,403);
- for(const invalid of [null,[],{...sample,title:' '},{...sample,area:''},{...sample,kind:'invalid'},{...sample,status:'Ready to test'},{...sample,status:'Blocked'},{...sample,severity:'invalid'},{...sample,title:'x'.repeat(10001)}])assert.equal((await request('POST',invalid)).status,400);
+ for(const invalid of [null,[],{...sample,title:' '},{...sample,area:''},{...sample,kind:'invalid'},{...sample,status:'Ready to test'},{...sample,status:'Blocked'},{...sample,severity:'invalid'},{...sample,sourceType:'Not a type'},{...sample,title:'x'.repeat(10001)}])assert.equal((await request('POST',invalid)).status,400);
  console.log('PASS: authorization, Origin and input validation');
  for(const kind of ['problems','flows','untested','deliverables']){
   const body={...sample,id:`NEW-${randomUUID()}`,kind};ids.push(body.id);
   const created=await request('POST',body);assert.equal(created.status,201);assert.equal(created.data.version,1);assert.equal(created.data.kind,kind);
   assert.equal((await request('POST',body)).status,200);
-  const updated=await request('PUT',{...created.data,status:'Done',notes:'Verified update',clientNotes:'Client confirmed'});assert.equal(updated.status,200);assert.equal(updated.data.version,2);
+  const updated=await request('PUT',{...created.data,status:'Done',notes:'Verified update',clientNotes:'Client confirmed',sourceType:'Partially developed'});assert.equal(updated.status,200);assert.equal(updated.data.version,2);
   assert.equal((await request('PUT',{...created.data,notes:'Stale edit'})).status,409);
   assert.equal((await request('PUT',{...updated.data,status:'Blocked'})).status,400);
   const listed=await request('GET');assert.equal(listed.status,200);
-  const matches=listed.data.filter(item=>item.id===body.id);assert.equal(matches.length,1);assert.equal(matches[0].notes,'Verified update');assert.equal(matches[0].clientNotes,'Client confirmed');assert.equal(matches[0].status,'Done');assert.equal(matches[0].problem,body.problem);
+  const matches=listed.data.filter(item=>item.id===body.id);assert.equal(matches.length,1);assert.equal(matches[0].notes,'Verified update');assert.equal(matches[0].clientNotes,'Client confirmed');assert.equal(matches[0].sourceType,'Partially developed');assert.equal(matches[0].status,'Done');assert.equal(matches[0].problem,body.problem);
  }
  console.log('PASS: all four item types, retry without duplicates, persisted edits and version conflicts');
  // Exercise compatibility with stored records from the previous workflow.

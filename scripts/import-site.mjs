@@ -22,8 +22,8 @@ for (const i of items)
     throw new Error('Unexpected item: ' + String(i?.id));
 if (new Set(items.map(i => i.id)).size !== items.length) throw new Error('The old site returned duplicate IDs.');
 
-const runtime = ['status', 'owner', 'notes', 'version', 'updatedAt', 'updatedBy'];
-const fields = ['title', 'area', 'severity', 'problem', 'why', 'fix', 'expected', 'current', 'how', 'advantages', 'what', 'reason', 'needed', 'owner', 'notes', 'status'];
+const runtime = ['status', 'owner', 'notes', 'clientNotes', 'version', 'updatedAt', 'updatedBy'];
+const fields = ['title', 'area', 'severity', 'problem', 'why', 'fix', 'expected', 'current', 'how', 'advantages', 'what', 'reason', 'needed', 'owner', 'notes', 'clientNotes', 'status'];
 const payload = item => JSON.stringify(Object.fromEntries(fields.filter(key => typeof item[key] === 'string').map(key => [key, item[key]])));
 const added = items.filter(i => i.id.startsWith('NEW-')), originals = items.filter(i => !i.id.startsWith('NEW-'));
 const edited = originals.filter(i => i.version > 0);

@@ -40,6 +40,7 @@ export default function AddItemDialog({deliverable,onClose,onCreated}:{deliverab
      </div>
      {fields[draft.kind].map(([key,label])=><label key={key}>{label}<textarea rows={3} maxLength={10000} value={draft[key]||''} onChange={e=>change(key,e.target.value)}/></label>)}
      <label>Remarks<textarea rows={3} maxLength={10000} value={draft.notes} onChange={e=>change('notes',e.target.value)}/></label>
+     <label>Client remarks<textarea rows={3} maxLength={10000} value={draft.clientNotes||''} onChange={e=>change('clientNotes',e.target.value)}/></label>
     </fieldset>
     {error&&<div className="error" role="alert">{error}</div>}
    </div>

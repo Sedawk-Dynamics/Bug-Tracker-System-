@@ -8,7 +8,7 @@ import { normalizeStatus, statuses } from '../../../lib/tracker';
 
 export const dynamic = 'force-dynamic';
 const kinds = ['problems', 'flows', 'untested', 'deliverables'];
-const fields = ['title','area','severity','problem','why','fix','expected','current','how','advantages','what','reason','needed','owner','notes','status'];
+const fields = ['title','area','severity','problem','why','fix','expected','current','how','advantages','what','reason','needed','owner','notes','clientNotes','status'];
 type Stored = {id:string; kind:string; payload:string; version:number; updated_at:string; updated_by:string};
 function fromRow(row:Stored){return {...JSON.parse(row.payload),id:row.id,kind:row.kind,version:row.version,updatedAt:row.updated_at,updatedBy:row.updated_by}}
 
@@ -22,7 +22,7 @@ async function listItems(trash:boolean,canEdit:boolean){
  const saved = new Map(results.map(row=>[row.id,row]));
  const originalItems = getSeed().map(item=>{
   const row=saved.get(item.id);
-  return {...item,status:'Open',owner:'',notes:'',...(row?JSON.parse(row.payload):{}),version:row?.version||0,updatedAt:row?.updated_at||'',updatedBy:row?.updated_by||''};
+  return {...item,status:'Open',owner:'',notes:'',clientNotes:'',...(row?JSON.parse(row.payload):{}),version:row?.version||0,updatedAt:row?.updated_at||'',updatedBy:row?.updated_by||''};
  });
  return [...originalItems,...custom.map(fromRow)].filter(item=>trash?removed.has(item.id):!removed.has(item.id)).map(item=>({...item,status:normalizeStatus(item.status),...(canEdit?{}:{updatedBy:''}),...(trash?{deletedAt:deleted.find(row=>row.id===item.id)?.deleted_at,deletedBy:deleted.find(row=>row.id===item.id)?.deleted_by}:{})})).sort((a,b)=>trash?String(b.deletedAt).localeCompare(String(a.deletedAt)):0);
 }
@@ -79,7 +79,7 @@ async function write(request:Request, creating:boolean){
  if(creating){
   // A UUID retained by the form makes retries safe after a lost response.
   if(typeof body.id!=='string'||!/^NEW-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(body.id)) return Response.json({error:'Invalid new item ID.'},{status:400});
-  payload.owner??=''; payload.notes??='';
+  payload.owner??=''; payload.notes??=''; payload.clientNotes??='';
   const row=await env.DB.prepare('INSERT INTO custom_items (id,kind,payload,version,updated_at,updated_by) VALUES (?,?,?,1,?,?) ON CONFLICT(id) DO NOTHING RETURNING *').bind(body.id,kind,JSON.stringify(payload),now,user.displayName).first<Stored>();
   if(row)return Response.json(fromRow(row),{status:201});
   const existing=await env.DB.prepare('SELECT * FROM custom_items WHERE id=?').bind(body.id).first<Stored>();

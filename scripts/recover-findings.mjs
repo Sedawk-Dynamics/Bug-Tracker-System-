@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 
 const [output, ...inputs] = process.argv.slice(2);
 if (!output || !inputs.length) throw new Error('Usage: node scripts/recover-findings.mjs findings.json items.json [deleted.json]');
-const runtime = ['status', 'owner', 'notes', 'version', 'updatedAt', 'updatedBy', 'deletedAt', 'deletedBy'];
+const runtime = ['status', 'owner', 'notes', 'clientNotes', 'version', 'updatedAt', 'updatedBy', 'deletedAt', 'deletedBy'];
 const found = new Map();
 for (const input of inputs)
   for (const item of JSON.parse(readFileSync(input, 'utf8').replace(/^﻿/, '')))

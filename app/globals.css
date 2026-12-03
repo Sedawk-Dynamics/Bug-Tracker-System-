@@ -111,3 +111,6 @@ button:not(:disabled):active,.primary:not(:disabled):active,.secondary:not(:disa
 /* Room for both remark columns on wider screens; phones use the card layout instead. */
 @media(min-width:851px){.issue-cell{width:auto;min-width:200px}}
 @media(min-width:1300px){.issue-cell{min-width:240px}td.remarks{min-width:160px}}
+
+/* Confirmation messages appear at the top, above any open window. */
+.toast{inset:auto;top:calc(18px + env(safe-area-inset-top));bottom:auto;left:50%;margin:0;border:0;overflow:visible}
